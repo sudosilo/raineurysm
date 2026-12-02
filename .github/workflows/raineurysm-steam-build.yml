@@ -1,0 +1,23 @@
+name: raineurysm-steam-build
+on:
+  push:
+    paths: ['raineurysm-v*.html', 'raineurysm-version.json', 'raineurysm-steam/**']
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python raineurysm-steam/build-raineurysm-steam-v1.py
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install
+        working-directory: raineurysm-steam
+      - run: npx electron-builder --win --dir
+        working-directory: raineurysm-steam
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raineurysm-steam-windows
+          path: raineurysm-steam/dist/win-unpacked
